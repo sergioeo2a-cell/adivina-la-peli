@@ -1,0 +1,124 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Adivina la Imagen</title>
+
+  <link rel="stylesheet" href="style.css">
+
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="manifest" href="manifest.json">
+
+  <meta name="theme-color" content="#0b0b0b">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+</head>
+
+<body>
+
+<!-- ================= START SCREEN ================= -->
+<div id="start-screen" class="screen active">
+  <img src="images/app_icon.png" class="app-icon">
+  <button class="btn primary" id="startBtn">Iniciar Juego</button>
+</div>
+
+<!-- ================= GAME SCREEN ================= -->
+<div id="game-screen" class="screen">
+
+  <div class="top-bar">
+    <div id="lives">❤️❤️❤️</div>
+
+    <div id="score">SCORE: 0</div>
+
+    <div id="timer" class="timer-circle">
+      <svg class="progress-ring" width="36" height="36">
+        <circle
+          class="progress-ring__circle"
+          stroke="#00ff88"
+          stroke-width="3"
+          fill="transparent"
+          r="15"
+          cx="18"
+          cy="18"
+        />
+      </svg>
+      <span class="time">30</span>
+    </div>
+
+    <div id="progress-container">
+      <div id="progress-bar"></div>
+    </div>
+
+    <div class="streak">🔥 <span id="streakCount">0</span></div>
+  </div>
+
+  <div class="image-wrapper">
+    <img id="game-image">
+    <div id="feedback"></div>
+  </div>
+
+  <div id="options"></div>
+
+  <div class="actions">
+    <button class="btn hint-btn" id="hintBtn">💡 Pista</button>
+<button id="fiftyBtn" class="btn fifty-btn">
+
+  ➗ 50/50
+</button>
+    <button class="btn next-btn hidden" id="nextBtn">Siguiente ➜</button>
+  </div>
+
+</div>
+
+<!-- ================= END SCREEN ================= -->
+<div id="end-screen" class="screen">
+
+  <div class="end-card">
+
+    <h1 class="end-title">Resultado Final</h1>
+
+    <div class="final-score">
+      <span id="finalScoreBig">0</span>
+      <span class="score-max">pts</span>
+    </div>
+
+    <p id="endMessage" class="end-message">
+      ¡Muy bien jugado!
+    </p>
+
+    <div class="end-stats">
+      <div class="stat">
+        <span class="stat-label">⏱ Tiempo</span>
+        <span id="stat-time" class="value">0:00</span>
+      </div>
+
+      <div class="stat">
+        <span class="stat-label">🔥 Racha</span>
+        <span id="finalStreak" class="stat-value">0</span>
+      </div>
+
+      <div class="stat">
+        <span class="stat-label">❤️ Vidas</span>
+        <span id="finalLives" class="stat-value">0</span>
+      </div>
+    </div>
+
+    <div class="end-actions">
+      <button class="btn primary" id="restartBtn">Jugar de nuevo</button>
+      <button class="btn secondary" id="shareBtn">Compartir puntaje</button>
+    </div>
+
+  </div>
+</div>
+
+<!-- ================= HUD FOOTER (GLOBAL) ================= -->
+<footer class="hud-footer">
+  <img src="images/sponsor_logo.png" alt="Sponsor">
+</footer>
+
+<script src="script.js"></script>
+</body>
+</html>

@@ -1,0 +1,915 @@
+/******************************************************
+ * ESTILOS GENERALES
+ ******************************************************/
+
+body {
+  margin: 0;
+  font-family: system-ui, -apple-system, BlinkMacSystemFont;
+  background: #0b0b0b;
+  color: #ffffff;
+  text-align: center;
+  -webkit-font-smoothing: antialiased;
+  padding: 0;
+  width: 100%;
+  height: 100%;
+  overflow: hidden;
+}
+
+.screen {
+  display: none;
+  min-height: 100vh;
+  padding: 20px;
+  padding-bottom: 64px; /* espacio para el HUD */
+  opacity: 0;
+  transition: opacity 0.4s ease, transform 0.4s ease;
+  position: relative;
+  z-index: 1;
+}
+
+.screen.active {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  opacity: 1;
+}
+
+/******************************************************
+ * PANTALLA DE JUEGO
+ ******************************************************/
+
+#game-screen.screen.active {
+  justify-content: flex-start;
+}
+
+#game-screen {
+  padding-bottom: 72px; /* un poco más que el footer */
+}
+
+
+/******************************************************
+ * TOP BAR
+ ******************************************************/
+
+.top-bar {
+  position: sticky;
+  top: 12px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  width: 90%;
+  max-width: 780px;
+  padding: 10px 14px;
+  margin: 0 auto 18px;
+  background: rgba(20, 20, 20, 0.75);
+  backdrop-filter: blur(10px);
+  border-radius: 16px;
+  z-index: 10;
+}
+
+#lives,
+#score,
+.streak {
+  font-family: "Orbitron", system-ui, sans-serif;
+  font-size: 13px;
+  letter-spacing: 0.8px;
+}
+
+/******************************************************
+ * BARRA DE PROGRESO (GLOW RESTAURADO)
+ ******************************************************/
+
+#progress-container {
+  flex: 1;
+  height: 8px;
+  background: rgba(255,255,255,0.12);
+  border-radius: 999px;
+  overflow: hidden;
+}
+
+#progress-bar {
+  height: 100%;
+  width: 0%;
+  background: linear-gradient(90deg, #00ff88, #00ccff);
+  border-radius: 999px;
+  transition: width 0.4s ease;
+}
+
+#progress-bar.advance {
+  box-shadow:
+    0 0 10px rgba(0,255,200,.8),
+    0 0 20px rgba(0,255,200,.6);
+}
+
+/******************************************************
+ * IMAGEN
+ ******************************************************/
+
+.image-wrapper {
+  position: relative;
+  margin: 10px 0 20px;
+}
+
+#game-image {
+  max-width: 95vw;
+  max-height: 55vh;
+
+  width: auto;
+  height: auto;
+
+  object-fit: contain;
+  border-radius: 20px;
+
+  /* BLUR + ZOOM CONTROLADOS POR JS */
+  filter: blur(20px);
+  transform: scale(0.90);
+
+  transition:
+    filter 0.4s linear,
+    transform 0.4s linear,
+    opacity 0.4s ease;
+
+  opacity: 0;
+}
+
+
+
+#game-image.visible {
+  opacity: 1;
+  transform: scale(1);
+}
+
+/******************************************************
+ * FEEDBACK (CENTRADO SOBRE IMAGEN)
+ ******************************************************/
+
+#feedback {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  transform: translate(-50%, -50%);
+  font-family: "Orbitron", system-ui, sans-serif;
+  line-height: 1.15;
+  font-weight: 700;
+  width: 100%;
+  max-width: 75%;
+  text-align: center;
+  opacity: 0;
+  pointer-events: none;
+  z-index: 5;
+  transition: opacity 0.3s ease;
+
+  /* 👇 BASE NEUTRA */
+  font-size: clamp(16px, 4vw, 30px);
+  color: #ffffff;
+}
+
+#feedback.show {
+  opacity: 1;
+}
+
+/* 🧩 PISTA (RESPONSIVE REAL) */
+#feedback.hint {
+  font-size: clamp(16px, 4vw, 30px);
+
+  /* mismo color que el botón "Revelar pista" */
+  color: #8fffe0;
+
+  /* glow negro */
+  text-shadow:
+    0 0 6px rgba(0, 0, 0, 0.9),
+    0 0 12px rgba(0, 0, 0, 0.7),
+    0 0 18px rgba(0, 0, 0, 0.5);
+}
+
+
+/* ✅ CORRECTO (RESPONSIVE REAL) */
+#feedback.correct {
+  font-size: clamp(28px, 8vw, 60px);
+  color: #00ff88;
+  text-shadow:
+    0 0 12px rgba(0,255,136,.9),
+    0 0 24px rgba(0,255,136,.6);
+}
+
+/* ❌ INCORRECTO (RESPONSIVE REAL) */
+#feedback.incorrect {
+  font-size: clamp(28px, 8vw, 60px);
+  color: #ff4b4b;
+  text-shadow:
+    0 0 12px rgba(255,75,75,.9),
+    0 0 24px rgba(255,75,75,.6);
+}
+
+/******************************************************
+ * OPCIONES (UNA AL LADO DE LA OTRA)
+ ******************************************************/
+
+#options {
+  width: 100%;
+  max-width: 90vw;
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 14px;
+  margin: 20px auto 50px;
+  z-index: 2;
+}
+
+.option {
+  background: #2b2b2b;
+  color: #fff;
+  border-radius: 18px;
+  padding: 16px 22px;
+  min-width: 180px;
+  font-family: "Orbitron", system-ui, sans-serif;
+  font-size: 16px;
+  letter-spacing: 0.6px;
+  cursor: pointer;
+  animation: fadeInUp 0.4s ease both;
+  transition: opacity 0.35s ease, transform 0.35s ease;
+}
+
+.option:hover:not(:disabled) {
+  background: #3a3a3a;
+  transform: translateY(-2px);
+}
+
+.option:disabled {
+  opacity: 0.85;
+  cursor: default;
+}
+
+/* ✅ CORRECTO */
+.option.correct {
+  background: linear-gradient(135deg, #00ff88, #00cc6a);
+  color: #00331f;
+  box-shadow:
+    0 0 14px rgba(0,255,136,.9),
+    0 0 28px rgba(0,255,136,.6);
+  transform: scale(1.04);
+}
+
+/* ❌ INCORRECTO */
+.option.incorrect {
+  background: linear-gradient(135deg, #ff4d4d, #cc0000);
+  color: #fff;
+  box-shadow:
+    0 0 14px rgba(255,77,77,.9),
+    0 0 28px rgba(255,77,77,.6);
+}
+
+/******************************************************
+ * ACCIONES
+ ******************************************************/
+
+.actions {
+  display: flex;
+  flex-direction: row;      /* 👈 uno al lado del otro */
+  gap: 16px;
+  justify-content: center;  /* 👈 centrados */
+  align-items: center;
+  margin-bottom: 40px;
+}
+
+/******************************************************
+ * BOTONES
+ ******************************************************/
+
+.btn {
+  border: none;
+  border-radius: 18px;
+  padding: 16px 26px;
+  font-size: 16px;
+  cursor: pointer;
+  font-family: "Orbitron", system-ui, sans-serif;
+}
+
+.primary {
+  background: #00ff88;
+  color: #00331f;
+  font-weight: 700;
+}
+
+.hint-btn {
+  background: transparent;
+  border: 2px dashed #8fffe0;
+  color: #8fffe0;
+
+  font-family: "Orbitron", system-ui, sans-serif;
+  border-radius: 18px;
+  padding: 16px 26px;
+  font-size: 16px;
+
+  cursor: pointer;
+
+  transition:
+    box-shadow 0.3s ease,
+    background-color 0.3s ease,
+    color 0.3s ease;
+}
+
+.hint-btn:hover:not(:disabled) {
+  box-shadow:
+    /* glow externo */
+    0 0 10px rgba(143, 255, 224, 0.7),
+    0 0 18px rgba(143, 255, 224, 0.45),
+
+    /* glow interno */
+    inset 0 0 8px rgba(143, 255, 224, 0.35);
+
+  background-color: rgba(143, 255, 224, 0.08);
+}
+
+.hint-btn:disabled {
+  opacity: 0.35;
+  filter: grayscale(1);
+  box-shadow: none;
+  background: transparent;
+}
+
+
+
+.fifty-btn {
+  background: transparent;
+  border: 2px dashed #ffbf4d;
+  color: #ffbf4d;
+
+  font-family: "Orbitron", system-ui, sans-serif;
+  border-radius: 18px;
+  padding: 16px 26px;
+  font-size: 16px;
+
+  cursor: pointer;
+
+  /* transición suave */
+  transition:
+    box-shadow 0.3s ease,
+    background-color 0.3s ease,
+    color 0.3s ease;
+}
+
+.fifty-btn:hover:not(:disabled) {
+  box-shadow:
+    /* glow externo */
+    0 0 10px rgba(255, 191, 77, 0.7),
+    0 0 18px rgba(255, 191, 77, 0.45),
+
+    /* glow interno */
+    inset 0 0 8px rgba(255, 191, 77, 0.35);
+
+  background-color: rgba(255, 191, 77, 0.08);
+}
+
+.fifty-btn:disabled {
+  opacity: 0.35;
+  filter: grayscale(1);
+  box-shadow: none;
+  background: transparent;
+}
+
+
+.next-btn {
+  background: linear-gradient(135deg,#5b5bff,#8a6bff);
+  color: #fff;
+}
+
+/* ==============================
+   IGUALAR ALTURA BOTONES (Pista / 50-50)
+============================== */
+
+.hint-btn,
+.fifty-btn {
+  min-height: 56px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+
+/******************************************************
+ * SPONSOR
+ ******************************************************/
+
+#start-screen .sponsor {
+  margin-top: 40px;
+}
+
+.sponsor.footer {
+  margin-top: 30px;
+}
+
+/******************************************************
+ * UTILIDADES
+ ******************************************************/
+
+.hidden {
+  display: none;
+}
+
+/******************************************************
+ * ANIMACIONES
+ ******************************************************/
+
+@keyframes fadeInUp {
+  from { opacity: 0; transform: translateY(12px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+/******************************************************
+ * AJUSTES MOBILE (SOLO BOTONES / OPCIONES)
+ ******************************************************/
+
+@media (max-width: 900px) {
+
+  .option {
+    padding: 12px 16px;
+    min-width: 140px;
+    font-size: 14px;
+  }
+
+  .btn {
+    padding: 12px 18px;
+    font-size: 14px;
+  }
+
+  .hint-btn,
+  .fifty-btn {
+    min-height: 48px;
+  }
+
+}
+
+/******************************************************
+ * TIMER
+ ******************************************************/
+
+.timer {
+  font-family: "Orbitron", system-ui, sans-serif;
+  font-size: 16px;
+  font-weight: 700;
+  color: #ffffff;
+  min-width: 48px;
+  text-align: center;
+  transition: color 0.3s ease, transform 0.3s ease;
+}
+
+/* ⚠️ Últimos segundos */
+.timer.warning {
+  color: #ffcc00;
+}
+
+/* 🚨 Últimos 5 segundos */
+.timer.danger {
+  color: #ff4b4b;
+  animation: pulse 0.8s infinite;
+}
+
+@keyframes pulse {
+  0%   { transform: scale(1); }
+  50%  { transform: scale(1.15); }
+  100% { transform: scale(1); }
+}
+
+/* ================= TIMER ================= */
+
+#timer {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  font-weight: 700;
+}
+
+/* Colores */
+#timer.warning {
+  color: #ffcc00;
+}
+
+#timer.danger {
+  color: #ff4b4b;
+}
+
+/* Animaciones */
+@keyframes pulse {
+  0%   { transform: scale(1); }
+  50%  { transform: scale(1.25); }
+  100% { transform: scale(1); }
+}
+
+/* ==============================
+   TIMER CIRCULAR
+============================== */
+
+.timer-circle {
+  position: relative;
+  width: 36px;
+  height: 36px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.progress-ring {
+  position: absolute;
+  top: 0;
+  left: 0;
+  transform: rotate(-90deg);
+}
+
+.progress-ring__circle {
+  stroke-dasharray: 151;
+  stroke-dashoffset: 0;
+  transition: stroke-dashoffset 0.3s linear, stroke 0.3s;
+}
+
+#timer .time {
+  font-family: "Orbitron", system-ui, sans-serif;
+  font-size: 13px;
+  font-weight: 500;
+  z-index: 2;
+}
+
+#timer.warning .progress-ring__circle {
+  stroke: #ffc107;
+}
+
+#timer.danger .progress-ring__circle {
+  stroke: #ff3b3b;
+}
+
+#timer.danger .time {
+  animation: pulse 1.5s infinite;
+}
+
+
+@keyframes pulse {
+  0% { transform: scale(1); }
+  50% { transform: scale(1.08); }
+  100% { transform: scale(1); }
+}
+
+/******************************************************
+ * END SCREEN – PANTALLA FINAL
+ ******************************************************/
+
+#end-screen {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 48px 20px; /* más aire vertical, menos lateral */
+}
+
+
+.end-card {
+  width: 100%;
+  max-width: 360px; /* 👈 más angosta */
+  background: rgba(20, 20, 20, 0.85);
+  backdrop-filter: blur(14px);
+  border-radius: 24px;
+
+  padding: 42px 22px 48px; /* 👈 más alto, menos ancho */
+
+  box-shadow:
+    0 0 40px rgba(0, 255, 180, 0.15),
+    0 0 80px rgba(120, 90, 255, 0.12);
+
+  text-align: center;
+  animation: endFadeIn 0.6s ease both;
+}
+
+/* Animación de entrada */
+@keyframes endFadeIn {
+  from {
+    opacity: 0;
+    transform: scale(0.92);
+  }
+  to {
+    opacity: 1;
+    transform: scale(1);
+  }
+}
+
+/* Título */
+.end-title {
+  font-family: "Orbitron", system-ui, sans-serif;
+  font-size: 20px;
+  letter-spacing: 1.2px;
+  margin-bottom: 20px;
+  color: #ffffff;
+}
+
+/* SCORE PRINCIPAL */
+.final-score {
+  font-family: "Orbitron", system-ui, sans-serif;
+  font-size: 68px;
+  font-weight: 800;
+  color: #00ff88;
+  text-shadow:
+    0 0 12px rgba(0,255,136,.9),
+    0 0 24px rgba(0,255,136,.6);
+  margin: 24px 0 18px; /* 👈 separaciones verticales */
+}
+
+.score-max {
+  font-size: 22px;
+  margin-left: 6px;
+}
+
+/* Mensaje dinámico */
+.end-message {
+  font-size: 16px;
+  margin-bottom: 26px;
+  color: #cfcfcf;
+}
+
+#endMessage {
+  font-family: 'Orbitron', sans-serif;
+  font-weight: 400; /* normal */
+}
+
+/* Stats */
+.end-stats {
+  display: flex;
+  gap: 14px;
+  margin: 28px 0 36px;
+}
+
+
+.stat {
+  flex: 1;
+  background: rgba(255,255,255,0.06);
+  border-radius: 16px;
+  padding: 14px 12px;
+}
+
+.stat-label {
+  display: block;
+  font-size: 12px;
+  color: #9a9a9a;
+  margin-bottom: 6px;
+}
+
+.stat-value {
+  font-family: "Orbitron", system-ui, sans-serif;
+  font-size: 16px;
+  color: #ffffff;
+}
+
+/* Acciones */
+.end-actions {
+  display: flex;
+  gap: 16px;
+}
+
+.end-actions .btn {
+  flex: 1;
+  padding: 14px 0;
+  border-radius: 16px;
+  font-size: 14px;
+}
+
+/* Botón secundario */
+.btn.secondary {
+  background: linear-gradient(135deg, #5b5bff, #8a6bff);
+  color: #ffffff;
+}
+
+/* ==============================
+   HUD FOOTER – ESTILO A
+============================== */
+
+.hud-footer {
+  position: fixed;
+  bottom: 0;
+  left: 50%;
+  transform: translateX(-50%);
+
+  width: 100%;
+  height: 52px;
+
+  display: flex;
+  align-items: center;
+  justify-content: center;
+
+  background: linear-gradient(
+    to top,
+    rgba(10, 10, 10, 0.95),
+    rgba(10, 10, 10, 0.75)
+  );
+
+  backdrop-filter: blur(8px);
+
+  border-top: 1px solid rgba(0, 255, 136, 0.18);
+
+  box-shadow:
+    0 -6px 18px rgba(0, 0, 0, 0.45),
+    0 -1px 0 rgba(0, 255, 136, 0.12);
+
+  z-index: 1000;
+  pointer-events: none;
+}
+
+.hud-footer img {
+  height: 26px;
+  opacity: 0.7;
+  filter: drop-shadow(0 0 6px rgba(0, 255, 136, 0.35));
+  transition: opacity 0.3s ease, transform 0.3s ease;
+}
+
+.hud-footer::before {
+  content: "";
+  position: absolute;
+  top: 0;
+  left: 50%;
+  transform: translateX(-50%);
+  width: 60%;
+  height: 1px;
+  background: linear-gradient(
+    90deg,
+    transparent,
+    rgba(0, 255, 136, 0.6),
+    transparent
+  );
+}
+/* ==============================
+   HUD FOOTER – ANIMACIÓN SUTIL
+============================== */
+
+@keyframes footerGlow {
+  0% {
+    opacity: 0.6;
+    filter: drop-shadow(0 0 4px rgba(0,255,136,0.25));
+  }
+  50% {
+    opacity: 0.85;
+    filter: drop-shadow(0 0 10px rgba(0,255,136,0.55));
+  }
+  100% {
+    opacity: 0.6;
+    filter: drop-shadow(0 0 4px rgba(0,255,136,0.25));
+  }
+}
+
+.hud-footer img {
+  animation: footerGlow 3.5s ease-in-out infinite;
+}
+/* ==============================
+   HUD FOOTER – MICRO FLASH
+============================== */
+
+@keyframes footerFlash {
+  0% {
+    box-shadow: 0 0 0 rgba(0,255,136,0);
+  }
+  30% {
+    box-shadow:
+      0 0 12px rgba(0,255,136,0.9),
+      0 0 24px rgba(0,255,136,0.6);
+  }
+  100% {
+    box-shadow: 0 0 0 rgba(0,255,136,0);
+  }
+}
+
+/* cuando activamos el flash */
+.hud-footer.flash {
+  animation: footerFlash 0.45s ease-out;
+}
+
+/* ==============================
+   SCORE FLOATING (+XX pts)
+============================== */
+
+.score-float {
+  position: absolute;
+  top: 65%;
+  left: 50%;
+  transform: translate(-50%, -50%);
+  
+  font-family: "Orbitron", system-ui, sans-serif;
+  font-size: 40px;
+  font-weight: 700;
+  color: #00ff88;
+
+  text-shadow:
+    0 0 12px rgba(0,255,136,.9),
+    0 0 24px rgba(0,255,136,.6);
+
+  pointer-events: none;
+  opacity: 0;
+  animation: scoreFloatUp 3.0s ease-out forwards;
+}
+
+@keyframes scoreFloatUp {
+  0% {
+    opacity: 0;
+    transform: translate(-50%, 10px) scale(0.9);
+  }
+  20% {
+    opacity: 1;
+  }
+  100% {
+    opacity: 0;
+    transform: translate(-50%, -40px) scale(1.05);
+  }
+}
+
+/* ==============================
+   HINT PENALTY FLOAT
+============================== */
+
+.hint-penalty {
+  position: absolute;
+  top: 72%;
+  left: 50%;
+  transform: translate(-50%, -50%);
+  font-family: "Orbitron", system-ui, sans-serif;
+  font-size: 25px;
+  font-weight: 500;
+  color: #ffd966;
+  text-shadow: 0 0 8px rgba(0, 0, 0, 0.6);
+  opacity: 0;
+  pointer-events: none;
+  animation: hintPenaltyFade 3.6s ease-out forwards;
+}
+
+@keyframes hintPenaltyFade {
+  0% {
+    opacity: 0;
+    transform: translate(-50%, 10px);
+  }
+  20% {
+    opacity: 1;
+  }
+  100% {
+    opacity: 0;
+    transform: translate(-50%, -20px);
+  }
+}
+
+/* ==============================
+   POSICIÓN PENALIZACIONES
+============================== */
+
+.hint-penalty.hint-used {
+  top: 72%;
+}
+
+.hint-penalty.fifty-used {
+  top: 78%;
+}
+
+/* ==============================
+   OPCIONES ELIMINADAS (50/50)
+============================== */
+
+.option.removed {
+  opacity: 0.35 !important;
+  transform: scale(0.65) rotate(6deg);
+  pointer-events: none;
+}
+
+/* ==============================
+   AJUSTES MOBILE – FEEDBACK Y PENALIZACIONES
+============================== */
+
+@media (max-width: 900px) {
+
+  /* Texto de acierto / error (Muy bien, Excelente, etc.) */
+  #feedback {
+    top: 42%;                 /* ⬆ lo subimos */
+    font-size: clamp(14px, 4vw, 22px);
+    max-width: 85%;
+  }
+
+ /* Penalizaciones */
+  .hint-penalty {
+    font-size: 18px;          /* más chico */
+    line-height: 1.2;
+  }
+
+  .hint-penalty.hint-used {
+    top: 72%;                 /* más abajo que el feedback */
+  }
+
+  .hint-penalty.fifty-used {
+    top: 84%;                 /* aún más abajo */
+  }
+
+  /* Puntos ganados */
+  .score-float {
+    top: 58%;                 /* entre feedback y penalizaciones */
+    font-size: 28px;
+  }
+
+  /* 50/50 ocupa la posición de la pista si esta no fue usada */
+  .hint-penalty.fifty-as-hint {
+    top: 72%;
+  }
+
+
+}
+
+
+
+
