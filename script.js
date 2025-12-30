@@ -159,6 +159,8 @@ let startTime = 0;
 let hintUsed = false;
 let answered = false;
 let fiftyUsed = false; // ayuda 50/50 usada
+let tutorialShown = false;
+
 
 
 // Audio
@@ -168,7 +170,7 @@ let soundTick;
 
 // Timer
 let timerInterval = null;
-let timeLeft = 30;
+let timeLeft = 20;
 let timerStart = 0;
 let rafId = null;
 
@@ -200,7 +202,7 @@ const restartBtn  = document.getElementById("restartBtn");
 const feedback = document.getElementById("feedback");
 const timerBox = document.getElementById("timer");
 
-const TOTAL_TIME = 30;
+const TOTAL_TIME = 20;
 const circle = timerBox.querySelector(".progress-ring__circle");
 const CIRCLE_LENGTH = circle.getTotalLength();
 circle.style.strokeDasharray = CIRCLE_LENGTH;
@@ -233,6 +235,8 @@ function startGame() {
 
   startTime = Date.now();
   loadInstance();
+  showMicroTutorial();
+
 }
 
 /* ======================================================
@@ -277,8 +281,8 @@ function loadInstance() {
 
 
 gameImage.classList.remove("visible");
-gameImage.style.filter = "blur(20px)";
-gameImage.style.transform = "scale(0.90)";
+gameImage.style.filter = "blur(40px)";
+gameImage.style.transform = "scale(0.5)";
 
 
 setTimeout(() => {
@@ -316,20 +320,19 @@ progressBar.classList.add("advance");
 function updateImageBlur() {
   if (answered) return;
 
-  if (timeLeft > 10) {
-    const progress = (timeLeft - 10) / (TOTAL_TIME - 10);
+  // progreso normalizado (1 → 0)
+  const t = timeLeft / TOTAL_TIME;
 
-    const blurValue = 20 * progress;          // 20px → 0px
-    const scaleValue = 1 - (0.10 * progress); // 0.90 → 1
+  // curva perceptiva (rápido al inicio)
+  const eased = Math.pow(t, 1.6);
 
-    gameImage.style.filter = `blur(${blurValue}px)`;
-    gameImage.style.transform = `scale(${scaleValue})`;
-  } else {
-    // Últimos 10 segundos
-    gameImage.style.filter = "blur(0px)";
-    gameImage.style.transform = "scale(1)";
-  }
+  const blurValue = 14 * eased;          // 14px → 0
+  const scaleValue = 1 - (0.08 * eased); // 0.92 → 1
+
+  gameImage.style.filter = `blur(${blurValue}px)`;
+  gameImage.style.transform = `scale(${scaleValue})`;
 }
+
 
 
 /* ======================================================
@@ -342,13 +345,13 @@ function startTimer() {
   timerStart = performance.now();
   updateTimerUI();
   animateCircle();
-  updateImageBlur();
+  animateImageBlur();
 
 
   timerInterval = setInterval(() => {
     timeLeft--;
 
-    if (soundTick && timeLeft <= 10 && timeLeft > 0) {
+    if (soundTick && timeLeft <= 5 && timeLeft > 0) {
       soundTick.currentTime = 0;
       soundTick.play();
     }
@@ -384,6 +387,27 @@ function animateCircle() {
   }
 }
 
+function animateImageBlur() {
+  if (answered) return;
+
+  const elapsed = (performance.now() - timerStart) / 1000;
+  const progress = Math.min(1, elapsed / TOTAL_TIME);
+
+  // curva perceptiva
+  const eased = Math.pow(progress, 0.8);
+
+  const blurValue = 6 * (1 - eased);
+  const scaleValue = 0.92 + (0.08 * eased); // 0.92 → 1
+
+  gameImage.style.filter = `blur(${blurValue}px)`;
+  gameImage.style.transform = `scale(${scaleValue})`;
+
+  if (progress < 1 && !answered) {
+    requestAnimationFrame(animateImageBlur);
+  }
+}
+
+
 /* ======================================================
    9. RESPUESTA
    ====================================================== */
@@ -417,8 +441,8 @@ const basePoints = timeLeft;
 
 let multiplier = 1;
 
-if (hintUsed) multiplier -= 0.4;   // –40%
-if (fiftyUsed) multiplier -= 0.3;  // –30%
+if (hintUsed) multiplier -= 0.25;   // –40%
+if (fiftyUsed) multiplier -= 0.25;  // –30%
 
 const finalPoints = Math.max(0, Math.floor(basePoints * multiplier));
 
@@ -445,20 +469,32 @@ if (fiftyUsed) {
       "correct"
     );
   } else {
-    selectedButton.classList.add("incorrect");
-    buttons[instance.correctIndex].classList.add("correct");
-    lives--;
-    streak = 0;
-    soundWrong.play();
-    showFeedback(
-      failPhrases[Math.floor(Math.random() * failPhrases.length)],
-      "incorrect"
-    );
-  }
+  selectedButton.classList.add("incorrect");
+  buttons[instance.correctIndex].classList.add("correct");
+
+  // 🔻 penalización de puntaje
+  score = Math.max(0, score - 5);
+
+  lives = Math.max(0, lives - 1);
+
+  streak = 0;
+  soundWrong.play();
+
+  showFeedback(
+    "–5 pts",
+    "incorrect"
+  );
+}
+
 
   scoreBox.textContent = `SCORE: ${score}`;
   livesBox.textContent = "❤️".repeat(lives);
   streakBox.textContent = streak;
+
+if (lives === 0) {
+  setTimeout(endGame, 800);
+  return;
+}
 
   setTimeout(() => {
     gameImage.src = instance.altImage;
@@ -483,12 +519,23 @@ function triggerTimeoutFail() {
   buttons.forEach(btn => btn.disabled = true);
   buttons[instance.correctIndex].classList.add("correct");
 
-  lives--;
+  // 🔻 penalización por no responder
+  score = Math.max(0, score - 5);
+
+  lives = Math.max(0, lives - 1);
+
   streak = 0;
   soundWrong.play();
 
+  scoreBox.textContent = `SCORE: ${score}`;
   livesBox.textContent = "❤️".repeat(lives);
   streakBox.textContent = streak;
+
+if (lives === 0) {
+  setTimeout(endGame, 800);
+  return;
+}
+
 
   setTimeout(() => {
     gameImage.src = instance.altImage;
@@ -546,7 +593,7 @@ function showFiftyPenalty() {
     penalty.className = "hint-penalty fifty-used";
   }
 
-  penalty.textContent = "50/50 usado (–5)";
+  penalty.textContent = "50/50 usado (–25%)";
 
   const wrapper = document.querySelector(".image-wrapper");
   wrapper.appendChild(penalty);
@@ -625,6 +672,8 @@ function showScoreFloat(points) {
   const float = document.createElement("div");
   float.className = "score-float";
   float.textContent = `+${points} pts`;
+  float.textContent = points > 0 ? `+${points} pts` : `${points} pts`;
+  float.style.color = points > 0 ? "#00ff88" : "#ff4b4b";
 
   const wrapper = document.querySelector(".image-wrapper");
   wrapper.appendChild(float);
@@ -637,7 +686,7 @@ function showScoreFloat(points) {
 function showHintPenalty() {
   const penalty = document.createElement("div");
   penalty.className = "hint-penalty hint-used";
-  penalty.textContent = "Pista usada (–40%)";
+  penalty.textContent = "Pista usada (–25%)";
 
   const wrapper = document.querySelector(".image-wrapper");
   wrapper.appendChild(penalty);
@@ -661,6 +710,19 @@ function showFeedback(text, type, duration = 2000) {
     feedback.classList.remove("show");
   }, duration);
 }
+
+function showMicroTutorial() {
+  if (tutorialShown) return;
+
+  showFeedback(
+    "💡 La imagen se va aclarando con el tiempo.\nEsperá unos segundos para ver mejor.",
+    "hint",
+    5000
+  );
+
+  tutorialShown = true;
+}
+
 
 /* ======================================================
    16. SHARE

@@ -120,10 +120,6 @@ body {
   object-fit: contain;
   border-radius: 20px;
 
-  /* BLUR + ZOOM CONTROLADOS POR JS */
-  filter: blur(20px);
-  transform: scale(0.90);
-
   transition:
     filter 0.4s linear,
     transform 0.4s linear,
@@ -279,7 +275,7 @@ body {
 .btn {
   border: none;
   border-radius: 18px;
-  padding: 16px 26px;
+  padding: 12px 24px;
   font-size: 16px;
   cursor: pointer;
   font-family: "Orbitron", system-ui, sans-serif;
@@ -298,7 +294,7 @@ body {
 
   font-family: "Orbitron", system-ui, sans-serif;
   border-radius: 18px;
-  padding: 16px 26px;
+  padding: 12px 24px;
   font-size: 16px;
 
   cursor: pointer;
@@ -337,7 +333,7 @@ body {
 
   font-family: "Orbitron", system-ui, sans-serif;
   border-radius: 18px;
-  padding: 16px 26px;
+  padding: 12px 24px;
   font-size: 16px;
 
   cursor: pointer;
@@ -380,7 +376,7 @@ body {
 
 .hint-btn,
 .fifty-btn {
-  min-height: 56px;
+  min-height: 48px;
   display: flex;
   align-items: center;
   justify-content: center;
@@ -429,13 +425,13 @@ body {
   }
 
   .btn {
-    padding: 12px 18px;
-    font-size: 14px;
+    padding: 9px 14px;
+    font-size: 12px;
   }
 
   .hint-btn,
   .fifty-btn {
-    min-height: 48px;
+    min-height: 38px;
   }
 
 }
